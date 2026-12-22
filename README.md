@@ -40,17 +40,30 @@ npm run test:front   # testes de front end
 npm run test:api     # testes de API
 npm run test:all     # front e API juntos, em um relatório só
 npm run test:perf    # performance com k6
+npm run test:login   # só os cenários de login
 ```
 
 Cada comando de teste limpa os resultados anteriores, roda a suíte e gera o relatório no final, mesmo se algum teste falhar.
 
+Para rodar qualquer cenário isolado, dá para filtrar por tag ou por nome: `node scripts/executar.js front --tags @critico` ou `node scripts/executar.js front --name "Quantidade zero"`.
+
 **4. Ver o relatório:**
+
+No fim de cada execução o relatório HTML do Allure abre sozinho no navegador padrão. Para não abrir (num servidor de CI, por exemplo), use `--sem-abrir` no comando ou `ABRIR_RELATORIO=false`. Para abrir de novo depois:
 
 ```bash
 npm run report:abrir
 ```
 
 Ou abra o arquivo `allure-report/index.html` direto no navegador (é um arquivo único). O resumo dos cenários em PDF fica em `reports/relatorio-cenarios.pdf`.
+
+**Para acompanhar passo a passo (modo debug):**
+
+```bash
+npm run test:front:debug
+```
+
+Abre o navegador com o Inspector do Playwright. Lá tem o botão de Play, o botão de executar um passo por vez e a lista de seletores. Use junto com uma tag para não percorrer a suíte toda: `node scripts/executar.js front --debug --tags @login`.
 
 ## O arquivo .env
 
