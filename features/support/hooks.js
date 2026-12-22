@@ -11,7 +11,8 @@ const { PedidoPage } = require('../../pages/PedidoPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { LojaApi } = require('../../services/lojaApi');
 
-setDefaultTimeout(90 * 1000);
+// no modo debug (Inspector aberto) o teste fica parado esperando eu clicar, então sem limite de tempo
+setDefaultTimeout(process.env.PWDEBUG ? -1 : 90 * 1000);
 
 const pastaVideos = path.join('reports', 'videos');
 let navegador;

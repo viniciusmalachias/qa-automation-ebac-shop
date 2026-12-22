@@ -1,5 +1,5 @@
 # language: pt
-@front @epic:Frontend @feature:Login
+@front @login @epic:Frontend @feature:Login
 Funcionalidade: Login na loja
   Como cliente
   Quero entrar na minha conta

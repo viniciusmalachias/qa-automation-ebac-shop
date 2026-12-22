@@ -5,6 +5,8 @@
   "scripts": {
     "postinstall": "playwright install chromium",
     "test:front": "node scripts/executar.js front",
+    "test:login": "node scripts/executar.js front --tags @login",
+    "test:front:debug": "node scripts/executar.js front --debug",
     "test:api": "node scripts/executar.js api",
     "test:all": "node scripts/executar.js tudo",
     "test:perf": "node scripts/executar-perf.js",
