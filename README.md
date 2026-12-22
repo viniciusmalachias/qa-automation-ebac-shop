@@ -115,6 +115,8 @@ Os testes de API usam as rotas que a própria tela chama (Store API do WooCommer
 
 A carga é pequena de propósito (no máximo 3 usuários virtuais) com limites de tempo e de erro configurados no próprio script. A loja é um ambiente de treino e já respondeu 502 com pouco paralelismo, então o objetivo é ter uma linha de base e não derrubar o site.
 
+Linha de base que medi em 21/12/2026, com a carga acima: na vitrine, 95% das respostas abaixo de 849 ms e 0% de erro. No carrinho, 95% abaixo de 542 ms e 0% de erro, com todas as checagens passando (adicionar devolveu 201, atualizar e remover devolveram 200 e o total bateu). Os relatórios HTML dessa rodada estão em `evidencias/k6/`. É uma medida pontual de um ambiente de treino, não um teste de capacidade.
+
 Instalar o k6: `winget install k6` (Windows), `brew install k6` (Mac) ou a documentação oficial para Linux. Depois, `npm run test:perf` roda os dois e salva um relatório HTML de cada um em `reports/k6/`.
 
 ## Análise de qualidade
@@ -193,7 +195,7 @@ Em paralelo, eu avisaria o suporte para tratar os clientes afetados na hora (con
 
 ## Evidências
 
-Na pasta `evidencias/`: o PDF com os cenários de uma execução completa, o vídeo e o print do fluxo principal e o resumo de resultados. O relatório do Allure completo é gerado a cada execução com os comandos acima (não versionei porque ele se regenera em segundos).
+Na pasta `evidencias/`: o PDF com os cenários de uma execução completa, o vídeo e o print do fluxo principal, o resumo de resultados e os relatórios do k6 (`k6/`). O relatório do Allure completo é gerado a cada execução com os comandos acima (não versionei porque ele se regenera em segundos).
 
 ## O que eu faria com mais tempo
 
