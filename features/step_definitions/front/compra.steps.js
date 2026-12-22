@@ -1,6 +1,7 @@
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { expect } = require('../../../utils/expect');
 const { criarCliente } = require('../../../utils/cliente');
+const { emNumero } = require('../../../utils/dinheiro');
 
 function slugDe(nome) {
   return nome.toLowerCase().replace(/\s+/g, '-');
@@ -83,9 +84,7 @@ Then('o carrinho está vazio', async function () {
 });
 
 Then('o preço unitário do carrinho é igual ao preço da página do produto', async function () {
-  // o texto da página pode vir com mais coisa, então comparo só o número
-  const daPagina = Number(this.dados.precoNaPagina.replace(/[^\d,]/g, '').replace(',', '.'));
-  expect(this.dados.precoUnitario).toBe(daPagina);
+  expect(this.dados.precoUnitario).toBe(emNumero(this.dados.precoNaPagina));
 });
 
 Then('o botão de adicionar ao carrinho está bloqueado', async function () {

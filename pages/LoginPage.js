@@ -20,10 +20,6 @@ class LoginPage {
     await expect(this.page.locator('.woocommerce-error')).toBeVisible();
   }
 
-  async mensagemDeErro() {
-    return this.page.locator('.woocommerce-error').innerText();
-  }
-
   async confirmarQueContinuaNoLogin() {
     await expect(this.page.locator('#username')).toBeVisible();
   }

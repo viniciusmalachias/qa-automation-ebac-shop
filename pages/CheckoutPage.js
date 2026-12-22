@@ -1,5 +1,4 @@
 const { expect } = require('../utils/expect');
-const { emNumero } = require('../utils/dinheiro');
 
 class CheckoutPage {
   constructor(page) {
@@ -42,10 +41,6 @@ class CheckoutPage {
 
   async resumoDoPedido() {
     return this.page.locator('.woocommerce-checkout-review-order-table').innerText();
-  }
-
-  async totalDoPedido() {
-    return emNumero(await this.page.locator('.order-total').innerText());
   }
 
   async confirmarErro(trecho) {
