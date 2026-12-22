@@ -13,8 +13,8 @@ When('entro com o usuário do arquivo .env', async function () {
   await this.login.entrar(env.usuario.email, env.usuario.senha);
 });
 
-Then('vejo uma mensagem de erro no login', async function () {
-  await this.login.confirmarMensagemDeErro();
+Then('vejo a mensagem de erro de login {string}', async function (mensagem) {
+  await this.login.confirmarMensagemDeErro(mensagem);
 });
 
 Then('continuo na tela de login', async function () {

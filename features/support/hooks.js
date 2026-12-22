@@ -11,22 +11,19 @@ const { PedidoPage } = require('../../pages/PedidoPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { LojaApi } = require('../../services/lojaApi');
 
-// no modo debug (Inspector aberto) o teste fica parado esperando eu clicar, então sem limite de tempo
+// no debug fico clicando no inspector, então sem limite de tempo
 setDefaultTimeout(process.env.PWDEBUG ? -1 : 90 * 1000);
 
 const pastaVideos = path.join('reports', 'videos');
 let navegador;
 
-// Abro o navegador só quando um cenário de front precisa. Assim a suíte de API não abre nada.
 async function pegarNavegador() {
-  // se o navegador caiu no meio da suíte, abro outro em vez de derrubar os cenários seguintes
   if (!navegador || !navegador.isConnected()) {
     navegador = await chromium.launch({ headless: env.headless });
   }
   return navegador;
 }
 
-// Cenários marcados com @requer-credenciais só rodam se houver usuário no .env.
 Before({ tags: '@requer-credenciais' }, function () {
   if (!env.temUsuario()) return 'skipped';
 });
@@ -49,20 +46,16 @@ Before({ tags: '@front' }, async function () {
 
 Before({ tags: '@api' }, async function () {
   this.contextoApi = await request.newContext({ baseURL: env.baseUrl });
-  // tudo que a API fizer vai para o relatório como anexo de texto
   this.api = new LojaApi(this.contextoApi, (texto) => this.attach(texto, 'text/plain'));
 });
 
 After(async function ({ result, pickle }) {
   if (this.page) {
-    // print no fim de todo cenário (passou ou falhou), é a evidência
     const print = await this.page.screenshot({ fullPage: true }).catch(() => null);
     if (print) await this.attach(print, 'image/png');
     const video = this.page.video();
     await this.contexto.close();
-    // O vídeo só termina de gravar depois de fechar o contexto.
-    // Para o relatório não ficar gigante, anexo o vídeo só quando o cenário falhou
-    // ou quando é o fluxo crítico (a compra completa).
+    // vídeo só quando falha ou no fluxo principal, senão o relatório fica enorme
     const queroVideo = result.status !== Status.PASSED || pickle.tags.some((t) => t.name === '@critico');
     if (video && queroVideo) {
       const arquivo = await video.path().catch(() => null);

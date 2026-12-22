@@ -5,7 +5,7 @@ Funcionalidade: Carrinho de compras
   Quero mudar a quantidade dos itens e ver o valor certo
 
   Contexto:
-    Dado que tenho o produto "Ingrid Running Jacket" no tamanho "M" e cor "Red" no carrinho
+    Dado que tenho o produto "Ingrid Running Jacket" no carrinho
 
   @severity:critical
   Esquema do Cenário: Mudar a quantidade recalcula subtotal e total

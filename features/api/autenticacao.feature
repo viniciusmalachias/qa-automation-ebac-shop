@@ -20,6 +20,7 @@ Funcionalidade: Autenticação e controle de acesso
   Esquema do Cenário: Rota administrativa com credencial inválida devolve 401
     Quando faço uma requisição GET para "/wp-json/wc/v3/products" com o header Authorization "<authorization>"
     Então o status da resposta é 401
+    E o código de erro da resposta é "woocommerce_rest_cannot_view"
 
     Exemplos:
       | authorization   |

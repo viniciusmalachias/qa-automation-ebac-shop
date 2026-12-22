@@ -1,4 +1,5 @@
 const { expect } = require('../utils/expect');
+const { recarregarSeCaiu } = require('../utils/gateway');
 
 class LoginPage {
   constructor(page) {
@@ -7,6 +8,7 @@ class LoginPage {
 
   async abrir() {
     await this.page.goto('/minha-conta/');
+    await recarregarSeCaiu(this.page);
     await expect(this.page.locator('#username')).toBeVisible();
   }
 
@@ -16,8 +18,8 @@ class LoginPage {
     await this.page.locator('[name="login"]').click();
   }
 
-  async confirmarMensagemDeErro() {
-    await expect(this.page.locator('.woocommerce-error')).toBeVisible();
+  async confirmarMensagemDeErro(trecho) {
+    await expect(this.page.locator('.woocommerce-error')).toContainText(trecho);
   }
 
   async confirmarQueContinuaNoLogin() {

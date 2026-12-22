@@ -12,6 +12,6 @@ Funcionalidade: Página do produto
   @severity:critical
   Cenário: O preço da página do produto é o mesmo do carrinho
     Dado que abro a página do produto "Ingrid Running Jacket"
-    Quando adiciono ao carrinho o tamanho "M" na cor "Red"
+    Quando adiciono ao carrinho um tamanho e cor que tenham estoque
     E acesso a tela de carrinho
     Então o preço unitário do carrinho é igual ao preço da página do produto

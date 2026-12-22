@@ -5,7 +5,7 @@ Funcionalidade: Validações do checkout
   Quero impedir pedidos com dados ruins
 
   Contexto:
-    Dado que tenho o produto "Ingrid Running Jacket" no tamanho "M" e cor "Red" no carrinho
+    Dado que tenho o produto "Ingrid Running Jacket" no carrinho
     E estou na tela de checkout
 
   @severity:critical

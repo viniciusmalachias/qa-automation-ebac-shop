@@ -1,5 +1,3 @@
-// Roda os 2 cenários de performance do k6 e salva um relatório HTML de cada um.
-// Precisa do k6 instalado: https://grafana.com/docs/k6/latest/set-up/install-k6/
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const env = require('../config/env');
@@ -21,7 +19,6 @@ for (const cenario of ['vitrine', 'carrinho']) {
     shell: true,
     env: {
       ...process.env,
-      // o próprio k6 monta um dashboard e exporta como HTML no fim
       K6_WEB_DASHBOARD: 'true',
       K6_WEB_DASHBOARD_PORT: '-1',
       K6_WEB_DASHBOARD_EXPORT: `reports/k6/${cenario}.html`,

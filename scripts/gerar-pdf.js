@@ -1,5 +1,3 @@
-// Lê os resultados do Allure e monta um PDF simples com a lista de cenários.
-// O relatório completo é o HTML do Allure. Este PDF é o resumo para mandar por e-mail.
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('@playwright/test');
@@ -26,7 +24,13 @@ const NOMES = { passed: 'Passou', failed: 'Falhou', broken: 'Quebrou', skipped: 
 const CORES = { passed: '#1e7e34', failed: '#c82333', broken: '#d39e00', skipped: '#6c757d' };
 
 (async () => {
-  const testes = lerResultados().sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
+  // quando um cenário repete, fica só a última tentativa
+  const ultimas = new Map();
+  for (const t of lerResultados().sort((a, b) => a.start - b.start)) {
+    const chave = t.historyId || t.uuid;
+    ultimas.set(chave, { ...t, tentativas: (ultimas.get(chave)?.tentativas || 0) + 1 });
+  }
+  const testes = [...ultimas.values()].sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
   const contagem = {};
   for (const t of testes) contagem[t.status] = (contagem[t.status] || 0) + 1;
 
@@ -36,7 +40,7 @@ const CORES = { passed: '#1e7e34', failed: '#c82333', broken: '#d39e00', skipped
         <td>${escapar(rotulo(t, 'epic'))}</td>
         <td>${escapar(rotulo(t, 'feature'))}</td>
         <td>${escapar(t.name)}</td>
-        <td style="color:${CORES[t.status] || '#000'};font-weight:bold">${NOMES[t.status] || t.status}</td>
+        <td style="color:${CORES[t.status] || '#000'};font-weight:bold">${NOMES[t.status] || t.status}${t.tentativas > 1 ? ` (${t.tentativas}ª tentativa)` : ''}</td>
         <td>${((t.stop - t.start) / 1000).toFixed(1)} s</td>
       </tr>`,
     )
@@ -64,5 +68,5 @@ const CORES = { passed: '#1e7e34', failed: '#c82333', broken: '#d39e00', skipped
   await pagina.setContent(html);
   await pagina.pdf({ path: 'reports/relatorio-cenarios.pdf', format: 'A4', landscape: true, margin: { top: '15mm', bottom: '15mm', left: '10mm', right: '10mm' } });
   await navegador.close();
-  console.log(`PDF gerado com ${testes.length} cenários.`);
+  console.log(`PDF gerado, ${testes.length} no total.`);
 })();

@@ -1,12 +1,10 @@
-// Configuração do Cucumber. Cada "profile" é uma suíte que eu chamo pelo nome:
-//   npx cucumber-js --profile front
-//   npx cucumber-js --profile api
 const base = {
   require: ['features/support/**/*.js', 'features/step_definitions/**/*.js'],
   format: ['summary', 'allure-cucumberjs/reporter:reports/allure-saida.txt'],
+  // a loja dá 502 do nada, então cenário que falha roda mais uma vez
+  retry: 1,
   formatOptions: {
     resultsDir: 'allure-results',
-    // transforma as tags do .feature em etiquetas do Allure (agrupam o relatório)
     labels: [
       { name: 'epic', pattern: [/@epic:.*/] },
       { name: 'feature', pattern: [/@feature:.*/] },

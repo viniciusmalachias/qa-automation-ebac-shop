@@ -1,5 +1,5 @@
 const { expect } = require('../utils/expect');
-const { erroDeGateway, MAX_TENTATIVAS } = require('../utils/gateway');
+const { erroDeGateway, recarregarSeCaiu, MAX_TENTATIVAS } = require('../utils/gateway');
 
 class ProdutoPage {
   constructor(page) {
@@ -17,6 +17,7 @@ class ProdutoPage {
 
   async abrir(slug) {
     await this.page.goto(`/product/${slug}/`);
+    await recarregarSeCaiu(this.page);
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -28,10 +29,8 @@ class ProdutoPage {
     await this.escolherOpcao(cor);
   }
 
-  // Se eu clico antes do script da página carregar, o clique se perde e o botão de
-  // adicionar continua bloqueado. Por isso confiro se a opção ficou marcada e, se não
-  // ficou, tento de novo. Só clico quando ainda não está marcada, porque clicar numa
-  // opção que já está marcada desmarca.
+  // se clicar antes do js carregar o clique se perde, então confiro se marcou.
+  // clicar de novo numa opção marcada desmarca, por isso o if
   async escolherOpcao(valor) {
     if (!this.opcoesEscolhidas.includes(valor)) this.opcoesEscolhidas.push(valor);
     const opcao = this.page.locator(`.variable-item[data-value="${valor}"]`);
@@ -49,10 +48,8 @@ class ProdutoPage {
 
   async adicionarAoCarrinho() {
     for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-      // o botão só perde a classe "disabled" depois que a variação é escolhida
       await expect(this.botaoAdicionar).not.toHaveClass(/disabled/);
       const [resposta] = await Promise.all([
-        // o POST que interessa é o da página do produto (a página dispara outros ao carregar)
         this.page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/product/')),
         this.botaoAdicionar.click(),
       ]);
@@ -63,21 +60,22 @@ class ProdutoPage {
       if (tentativa === MAX_TENTATIVAS) {
         throw new Error(`a loja respondeu ${resposta.status()} ao adicionar, ${MAX_TENTATIVAS} vezes seguidas`);
       }
-      // a página virou uma tela de erro: recarrego e escolho tamanho e cor de novo
-      await this.page.reload();
+      // goto e não reload, senão reenvia o formulário
+      await this.page.goto(this.page.url());
+      await recarregarSeCaiu(this.page);
       for (const opcao of this.opcoesEscolhidas) await this.escolherOpcao(opcao);
     }
   }
 
   async confirmarQueFoiAdicionado(nomeDoProduto) {
     await expect(this.mensagem).toContainText(`${nomeDoProduto}” foi adicionado`);
-    // deixo o carrinho gravar no servidor antes de mudar de página
     await this.page.waitForLoadState('networkidle');
   }
 
   async irParaOCarrinho() {
     await this.mensagem.getByRole('link', { name: 'Ver carrinho' }).click();
     await expect(this.page).toHaveURL(/\/carrinho\//);
+    await recarregarSeCaiu(this.page);
   }
 
   async confirmarBotaoBloqueado() {

@@ -8,14 +8,14 @@ Funcionalidade: Login na loja
   Esquema do Cenário: Login com dados inválidos mostra erro e não entra
     Dado que acesso a tela de login
     Quando tento entrar com o e-mail "<email>" e a senha "<senha>"
-    Então vejo uma mensagem de erro no login
+    Então vejo a mensagem de erro de login "<mensagem>"
     E continuo na tela de login
 
     Exemplos:
-      | email                    | senha          |
-      | naoexiste@example.com    | senhaerrada123 |
-      | naoexiste@example.com    |                |
-      |                          | senhaerrada123 |
+      | email                 | senha          | mensagem                        |
+      | naoexiste@example.com | senhaerrada123 | Endereço de e-mail desconhecido |
+      | naoexiste@example.com |                | o campo da senha está vazio     |
+      |                       | senhaerrada123 | Nome de usuário é obrigatório   |
 
   @requer-credenciais @severity:blocker
   Cenário: Login com usuário válido do arquivo .env

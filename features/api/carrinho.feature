@@ -6,10 +6,11 @@ Funcionalidade: API de carrinho
 
   Contexto:
     Dado que tenho um carrinho novo na API
+    E uma variação com estoque do produto 4104
 
   @severity:critical
   Cenário: Adicionar, atualizar e remover um item
-    Quando adiciono 2 unidades do produto 4104 no tamanho "M" e cor "Red"
+    Quando adiciono 2 unidades dessa variação
     Então o status da resposta é 201
     E o carrinho tem 1 item com 2 unidades
     E o total do carrinho é o preço unitário vezes 2
@@ -24,7 +25,7 @@ Funcionalidade: API de carrinho
   Cenário: Sem Nonce e sem Cart-Token a loja barra a escrita no carrinho
     Quando envio POST para "/wp-json/wc/store/v1/cart/add-item" sem nonce e sem token com o corpo:
       """
-      {"id": 4109, "quantity": 1}
+      {"id": ID_DA_VARIACAO, "quantity": 1}
       """
     Então o status da resposta é 401
     E o código de erro da resposta é "woocommerce_rest_missing_nonce"
@@ -48,16 +49,17 @@ Funcionalidade: API de carrinho
   Esquema do Cenário: Adicionar com quantidade inválida
     Quando envio POST para "/wp-json/wc/store/v1/cart/add-item" com nonce e token e o corpo:
       """
-      {"id": 4109, "quantity": <quantidade>}
+      {"id": ID_DA_VARIACAO, "quantity": <quantidade>}
       """
     Então o status da resposta é 400
+    E o código de erro da resposta é "<codigo>"
 
     Exemplos:
-      | quantidade |
-      | 0          |
-      | -1         |
-      | "abc"      |
-      | 9999       |
+      | quantidade | codigo                                          |
+      | 0          | woocommerce_rest_product_invalid_quantity       |
+      | -1         | woocommerce_rest_product_invalid_quantity       |
+      | "abc"      | rest_invalid_param                              |
+      | 9999       | woocommerce_rest_product_partially_out_of_stock |
 
   @exploratorio @severity:normal
   Cenário: Adicionar produto variável sem escolher a variação

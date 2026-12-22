@@ -1,6 +1,5 @@
-// Dados 100% fictícios, só para preencher o checkout.
-// O e-mail muda a cada execução para não misturar um pedido com outro.
 function criarCliente(sobrescrever = {}) {
+  // dados fictícios. o e-mail muda pra não misturar pedidos
   return {
     nome: 'Teste',
     sobrenome: 'Automacao',

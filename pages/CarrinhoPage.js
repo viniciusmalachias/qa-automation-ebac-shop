@@ -1,6 +1,6 @@
 const { expect } = require('../utils/expect');
 const { emNumero } = require('../utils/dinheiro');
-const { erroDeGateway, MAX_TENTATIVAS } = require('../utils/gateway');
+const { erroDeGateway, recarregarSeCaiu, MAX_TENTATIVAS } = require('../utils/gateway');
 
 class CarrinhoPage {
   constructor(page) {
@@ -25,9 +25,9 @@ class CarrinhoPage {
 
   async abrir() {
     await this.page.goto('/carrinho/');
+    await recarregarSeCaiu(this.page);
   }
 
-  // Asserção que espera a tabela aparecer (um count() solto lê antes da hora).
   async confirmarItensNoCarrinho(quantidade) {
     await expect(this.itens).toHaveCount(quantidade);
   }
@@ -52,14 +52,16 @@ class CarrinhoPage {
     return Number(await this.campoQuantidade.inputValue());
   }
 
+  async jaEstaCom(quantidade) {
+    if (quantidade === 0) return (await this.itens.count()) === 0;
+    return (await this.quantidade()) === quantidade;
+  }
+
   async alterarQuantidade(novaQuantidade) {
     for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-      // O script do carrinho desabilita o botão quando termina de carregar. Se eu preencho
-      // antes disso, ele desabilita depois e o clique nunca acontece.
+      // o botão nasce habilitado e o js desabilita quando carrega. só preencho depois disso
       await expect(this.botaoAtualizar).toBeDisabled();
       await this.campoQuantidade.fill(String(novaQuantidade));
-      // Espero a resposta do servidor. Senão um aviso de uma atualização anterior,
-      // ainda na tela, faria o teste seguir antes da hora.
       const [resposta] = await Promise.all([
         this.page.waitForResponse((r) => r.url().includes('/carrinho/') && r.request().method() === 'POST'),
         this.botaoAtualizar.click(),
@@ -71,11 +73,15 @@ class CarrinhoPage {
       if (tentativa === MAX_TENTATIVAS) {
         throw new Error(`a loja respondeu ${resposta.status()} ao atualizar, ${MAX_TENTATIVAS} vezes seguidas`);
       }
-      await this.page.reload();
+      // às vezes a loja salva e responde erro mesmo assim. se já salvou, não mando de novo
+      await this.abrir();
+      await expect(this.itens.first().or(this.page.locator('.cart-empty'))).toBeVisible();
+      if (await this.jaEstaCom(novaQuantidade)) {
+        await this.page.waitForLoadState('networkidle');
+        return;
+      }
     }
     await expect(this.aviso).toContainText('Carrinho atualizado');
-    // A loja engasga se receber outra ação de carrinho colada nessa (já vi 502),
-    // então espero a página assentar antes de seguir.
     await this.page.waitForLoadState('networkidle');
   }
 
@@ -86,6 +92,7 @@ class CarrinhoPage {
   async irParaOCheckout() {
     await this.page.getByRole('link', { name: 'Concluir Compra' }).click();
     await expect(this.page).toHaveURL(/\/checkout\//);
+    await recarregarSeCaiu(this.page);
   }
 }
 

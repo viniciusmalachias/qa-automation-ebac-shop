@@ -1,5 +1,3 @@
-// Cliente simples para falar com as APIs da loja.
-// Ele só faz a chamada e guarda a última resposta. Quem confere o resultado são os steps.
 const { erroDeGateway, MAX_TENTATIVAS } = require('../utils/gateway');
 
 class LojaApi {
@@ -12,11 +10,10 @@ class LojaApi {
   }
 
   async chamar(metodo, caminho, { headers = {}, data, params } = {}) {
-    // Texto vai como bytes crus. Se eu passasse a string direto, o Playwright "consertava"
-    // um JSON quebrado embrulhando ele em aspas, e eu não conseguiria testar o JSON inválido.
+    // string vai como bytes, senão o playwright "conserta" o json quebrado
     const corpoEnviado = typeof data === 'string' ? Buffer.from(data) : data;
     let resposta;
-    // Só repito chamadas de leitura (GET): repetir um POST poderia duplicar item ou pedido.
+    // só repito GET. repetir POST pode duplicar
     for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
       resposta = await this.contexto.fetch(caminho, { method: metodo, headers, data: corpoEnviado, params });
       if (metodo !== 'GET' || !erroDeGateway(resposta.status())) break;
@@ -35,8 +32,6 @@ class LojaApi {
     return this.ultima;
   }
 
-  // Produtos e carrinho (Store API do WooCommerce)
-
   listarProdutos(params) {
     return this.chamar('GET', '/wp-json/wc/store/v1/products', { params });
   }
@@ -45,7 +40,6 @@ class LojaApi {
     return this.chamar('GET', `/wp-json/wc/store/v1/products/${id}`);
   }
 
-  // O carrinho novo devolve nos headers o Nonce e o Cart-Token, que os próximos POSTs usam.
   async criarCarrinho() {
     const r = await this.chamar('GET', '/wp-json/wc/store/v1/cart');
     this.nonce = r.headers['nonce'];
@@ -78,9 +72,7 @@ class LojaApi {
     });
   }
 
-  // Login
-
-  // O login da loja não é uma API JSON: é um formulário que precisa de um nonce que vem na página.
+  // o login não é api json, é o formulário. o nonce vem na própria página
   async entrar(usuario, senha) {
     const pagina = await this.chamar('GET', '/minha-conta/');
     const nonce = /name="woocommerce-login-nonce" value="([^"]+)"/.exec(pagina.texto)?.[1];

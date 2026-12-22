@@ -1,11 +1,11 @@
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { criarCliente } = require('../../../utils/cliente');
 
-// nome do campo que aparece no .feature -> nome da propriedade no cliente
 const CAMPOS = { 'e-mail': 'email', CEP: 'cep' };
 
 Given('estou na tela de checkout', async function () {
   await this.carrinho.irParaOCheckout();
+  await this.checkout.semTravar();
 });
 
 When('tento finalizar a compra sem preencher nenhum dado', async function () {
@@ -37,7 +37,6 @@ When('tento finalizar a compra', async function () {
 });
 
 Then('vejo a mensagem de campo obrigatório para {string}', async function (campo) {
-  // o campo vem entre aspas na mensagem da loja: O campo "Nome" do endereço...
   await this.checkout.confirmarErro(`"${campo}"`);
 });
 

@@ -4,14 +4,19 @@ const { expect } = require('../../../utils/expect');
 Given('que tenho um carrinho novo na API', async function () {
   const r = await this.api.criarCarrinho();
   expect(r.status).toBe(200);
-  // sem esses dois headers nenhum POST de carrinho funciona
   expect(this.api.nonce, 'Nonce').toBeTruthy();
   expect(this.api.cartToken, 'Cart-Token').toBeTruthy();
 });
 
-When('adiciono {int} unidades do produto {int} no tamanho {string} e cor {string}', async function (quantidade, id, tamanho, cor) {
+Given('uma variação com estoque do produto {int}', async function (id) {
+  this.dados.idProduto = id;
+  await this.escolherVariacao(this.contextoApi, id);
+});
+
+When('adiciono {int} unidades dessa variação', async function (quantidade) {
+  const { tamanho, cor } = this.dados.variacao;
   await this.api.adicionarItem({
-    id,
+    id: this.dados.idProduto,
     quantity: quantidade,
     variation: [
       { attribute: 'size', value: tamanho },
@@ -39,7 +44,7 @@ Then('o carrinho tem {int} item com {int} unidades', async function (itens, unid
 });
 
 Then('o total do carrinho é o preço unitário vezes {int}', async function (quantidade) {
-  // a Store API devolve valores em centavos, como texto ("16800")
+  // a api devolve em centavos e como texto
   const total = Number(this.api.ultima.corpo.totals.total_price);
   expect(total).toBe(this.dados.precoUnitario * quantidade);
 });
