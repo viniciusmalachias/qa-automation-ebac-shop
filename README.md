@@ -17,7 +17,7 @@ Tudo em JavaScript.
 
 ## Como rodar
 
-Precisa do Node 18 ou mais novo.
+Precisa do Node 22.18 ou mais novo, na linha 22 ou 24 (eu uso o 24). O Cucumber e o Allure não rodam em versões anteriores.
 
 Instalar as dependências, com um comando só (ele baixa o Chromium do Playwright junto):
 
@@ -48,7 +48,7 @@ Cada comando limpa o resultado anterior, roda os testes e gera o relatório no f
 Dá para rodar um cenário só, filtrando por tag ou por nome:
 
 ```bash
-node scripts/executar.js front --tags @critico
+node scripts/executar.js front --tags "@critico"
 node scripts/executar.js front --name "Quantidade zero"
 ```
 
@@ -68,7 +68,7 @@ Também dá para abrir o `allure-report/index.html` direto, é um arquivo único
 npm run test:front:debug
 ```
 
-Abre o navegador junto com o Inspector do Playwright. Lá tem o botão de Play, o de executar um passo por vez e a lista de seletores. Vale combinar com uma tag para não percorrer tudo, por exemplo `node scripts/executar.js front --debug --tags @login`.
+Abre o navegador junto com o Inspector do Playwright. Lá tem o botão de Play, o de executar um passo por vez e a lista de seletores. Vale combinar com uma tag para não percorrer tudo, por exemplo `node scripts/executar.js front --debug --tags "@login"`.
 
 ### O arquivo .env
 
@@ -171,6 +171,8 @@ Olharia três lugares, sempre com o caso concreto e nessa ordem:
 1. **O provedor de pagamento.** O pagamento foi mesmo capturado? Qual o status e a hora?
 2. **O pedido no backend**, com ajuda do time de Backend. Existe um pedido para esse e-mail ou transação? Em que status? Está ligado a algum usuário?
 3. **Os logs na hora do pagamento.** Erros 5xx, falha de webhook, timeout, erro na criação do pedido.
+
+Com o time de Produto eu confirmaria qual é a regra esperada: compra como visitante deve aparecer em Meus Pedidos quando o e-mail é o mesmo? Quais status a tela precisa listar? Sem isso eu posso chamar de defeito o que é regra, ou o contrário.
 
 Com isso o caso cai em um de três grupos, e cada um aponta para um responsável:
 
