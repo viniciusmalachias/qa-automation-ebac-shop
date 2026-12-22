@@ -54,6 +54,9 @@ class CarrinhoPage {
 
   async alterarQuantidade(novaQuantidade) {
     for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
+      // O script do carrinho desabilita o botão quando termina de carregar. Se eu preencho
+      // antes disso, ele desabilita depois e o clique nunca acontece.
+      await expect(this.botaoAtualizar).toBeDisabled();
       await this.campoQuantidade.fill(String(novaQuantidade));
       // Espero a resposta do servidor. Senão um aviso de uma atualização anterior,
       // ainda na tela, faria o teste seguir antes da hora.
