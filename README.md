@@ -1,15 +1,15 @@
 # EBAC Shop: automação de front end, API e performance
 
-Projeto de automação de testes da loja de treino da EBAC (https://lojaebac.ebaconline.art.br/). Cobre o fluxo de compra pedido no desafio com testes de front end, testes de API (positivos e exploratórios) e dois cenários de performance. No fim de cada execução sai um relatório do Allure.
+Projeto de automação de testes da loja de treino da EBAC (https://lojaebac.ebaconline.art.br/). O foco é a automação de front end do fluxo de compra pedido no desafio. Como extras, deixei testes de API (positivos e exploratórios) e dois cenários de performance. No fim de cada execução sai um relatório do Allure.
 
 ## O que tem aqui
 
 | Parte | Ferramenta | Pasta |
 |---|---|---|
-| Front end | Playwright + Cucumber (BDD em português) + Page Objects | `features/front`, `pages` |
-| API | Playwright (cliente HTTP) + Cucumber | `features/api`, `services` |
-| Performance | k6 (Grafana), 2 cenários | `performance/k6` |
+| Front end (o desafio) | Playwright + Cucumber (BDD em português) + Page Objects | `features/front`, `pages` |
 | Relatório | Allure 3, em HTML, e um resumo em PDF | `allure-report`, `reports` |
+| Extra: API | Playwright (cliente HTTP) + Cucumber | `features/api`, `services` |
+| Extra: performance | k6 (Grafana), 2 cenários | `performance/k6` |
 
 Tudo em JavaScript. As configurações que mudam de ambiente para ambiente ficam no `.env`, que não vai para o Git.
 
@@ -36,11 +36,11 @@ No Windows, dá para copiar o arquivo `.env.example` e renomear a cópia para `.
 **3. Rodar o que você quiser:**
 
 ```bash
-npm run test:front   # testes de front end
-npm run test:api     # testes de API
-npm run test:all     # front e API juntos, em um relatório só
-npm run test:perf    # performance com k6
+npm run test:front   # testes de front end (o desafio)
 npm run test:login   # só os cenários de login
+npm run test:api     # extra: testes de API
+npm run test:all     # front e API juntos, em um relatório só
+npm run test:perf    # extra: performance com k6
 ```
 
 Cada comando de teste limpa os resultados anteriores, roda a suíte e gera o relatório no final, mesmo se algum teste falhar.
@@ -97,7 +97,7 @@ A ligação entre as peças é simples: o `.feature` descreve o cenário em port
 
 ## Cenários automatizados
 
-### Front end (21 execuções)
+### Front end (21 execuções, o foco do desafio)
 
 | Funcionalidade | Cenários |
 |---|---|
@@ -110,27 +110,6 @@ A ligação entre as peças é simples: o `.feature` descreve o cenário em port
 O fluxo principal cobre cada um dos passos do desafio, nesta ordem: acessar a página inicial, escolher um produto da vitrine, adicionar ao carrinho, acessar o carrinho, alterar a quantidade, seguir para o checkout e finalizar até onde o ambiente deixa (o pedido chega a "Pedido recebido", usando pagamento na entrega).
 
 Nos cálculos eu não escrevo o preço na mão. O teste lê o preço da tela e confere se a conta fecha (preço x quantidade). Se a loja trocar o preço da jaqueta o teste continua valendo, e se o cálculo estiver errado ele quebra.
-
-### API (25 execuções)
-
-| Assunto | Cenários |
-|---|---|
-| Produtos | Listar com sucesso (200, 5 itens, moeda BRL). Detalhar produto existente. Produto inexistente (404). `per_page` inválido: 0, 1000 e texto (400) |
-| Carrinho | Adicionar, atualizar quantidade e remover item, conferindo o total em cada etapa. Sem Nonce e sem Cart-Token (401). Sem payload (400). JSON quebrado (400). Quantidade inválida: 0, -1, texto e 9999 (400). Produto variável sem variação (400) |
-| Acesso | Rotas administrativas sem token (401). Com credencial inválida (401). Criar post sem login (401). Login inválido não cria sessão. Login válido cria sessão (só com `.env`) |
-
-Os testes de API usam as rotas que a própria tela chama (Store API do WooCommerce) e o formulário de login. Levantei isso olhando o que a loja expõe em `/wp-json/`.
-
-### Performance (2 cenários, k6)
-
-1. `vitrine.js`: leitura. Lista produtos e abre o detalhe de um deles.
-2. `carrinho.js`: escrita. Cria um carrinho, adiciona a jaqueta, muda a quantidade e remove.
-
-A carga é pequena de propósito (no máximo 3 usuários virtuais) com limites de tempo e de erro configurados no próprio script. A loja é um ambiente de treino e já respondeu 502 com pouco paralelismo, então o objetivo é ter uma linha de base e não derrubar o site.
-
-Linha de base que medi em 21/12/2026, com a carga acima: na vitrine, 95% das respostas abaixo de 849 ms e 0% de erro. No carrinho, 95% abaixo de 542 ms e 0% de erro, com todas as checagens passando (adicionar devolveu 201, atualizar e remover devolveram 200 e o total bateu). Os relatórios HTML dessa rodada estão em `evidencias/k6/`. É uma medida pontual de um ambiente de treino, não um teste de capacidade.
-
-Instalar o k6: `winget install k6` (Windows), `brew install k6` (Mac) ou a documentação oficial para Linux. Depois, `npm run test:perf` roda os dois e salva um relatório HTML de cada um em `reports/k6/`.
 
 ## Análise de qualidade
 
@@ -205,6 +184,31 @@ Com isso o caso cai em um de três grupos, e cada um aponta para um responsável
 Depois de entender um caso, eu pediria ao Backend uma **conciliação**: listar os pagamentos aprovados dos últimos 7 dias que não têm pedido correspondente. Isso mostra o tamanho do problema, se é um cliente ou cem, e se há padrão em comum (forma de pagamento, horário, visitante ou logado, navegador).
 
 Em paralelo, eu avisaria o suporte para tratar os clientes afetados na hora (confirmar o pedido manualmente, evitar cobrança em dobro) enquanto a causa não está fechada. E, com a causa identificada, transformaria o cenário em teste automatizado para essa falha não voltar sem ninguém perceber.
+
+## Extras, além do que o desafio pediu
+
+O desafio é de front end. Mesmo assim deixei dois extras, porque o próprio enunciado deixa livre propor cenários adicionais e porque a API ajuda a pensar no desafio de investigação.
+
+### API (25 execuções)
+
+| Assunto | Cenários |
+|---|---|
+| Produtos | Listar com sucesso (200, 5 itens, moeda BRL). Detalhar produto existente. Produto inexistente (404). `per_page` inválido: 0, 1000 e texto (400) |
+| Carrinho | Adicionar, atualizar quantidade e remover item, conferindo o total em cada etapa. Sem Nonce e sem Cart-Token (401). Sem payload (400). JSON quebrado (400). Quantidade inválida: 0, -1, texto e 9999 (400). Produto variável sem variação (400) |
+| Acesso | Rotas administrativas sem token (401). Com credencial inválida (401). Criar post sem login (401). Login inválido não cria sessão. Login válido cria sessão (só com `.env`) |
+
+Os testes de API usam as rotas que a própria tela chama (Store API do WooCommerce) e o formulário de login. Levantei isso olhando o que a loja expõe em `/wp-json/`.
+
+### Performance (2 cenários, k6)
+
+1. `vitrine.js`: leitura. Lista produtos e abre o detalhe de um deles.
+2. `carrinho.js`: escrita. Cria um carrinho, adiciona a jaqueta, muda a quantidade e remove.
+
+A carga é pequena de propósito (no máximo 3 usuários virtuais) com limites de tempo e de erro configurados no próprio script. A loja é um ambiente de treino e já respondeu 502 com pouco paralelismo, então o objetivo é ter uma linha de base e não derrubar o site.
+
+Linha de base que medi em 21/12/2026, com a carga acima: na vitrine, 95% das respostas abaixo de 849 ms e 0% de erro. No carrinho, 95% abaixo de 542 ms e 0% de erro, com todas as checagens passando (adicionar devolveu 201, atualizar e remover devolveram 200 e o total bateu). Os relatórios HTML dessa rodada estão em `evidencias/k6/`. É uma medida pontual de um ambiente de treino, não um teste de capacidade.
+
+Instalar o k6: `winget install k6` (Windows), `brew install k6` (Mac) ou a documentação oficial para Linux. Depois, `npm run test:perf` roda os dois e salva um relatório HTML de cada um em `reports/k6/`.
 
 ## Evidências
 
