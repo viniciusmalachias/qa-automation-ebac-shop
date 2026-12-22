@@ -100,7 +100,7 @@ O caminho de um cenário é simples. O `.feature` descreve o que acontece em por
 
 O cenário principal faz os 7 passos do desafio na ordem: abre a página inicial, escolhe um produto da vitrine, adiciona ao carrinho, abre o carrinho, muda a quantidade, segue para o checkout e finaliza. Eu consigo ir até "Pedido recebido" usando pagamento na entrega, que é a única forma que a loja deixa fechar sem gateway.
 
-Além desse, são 21 execuções de front no total:
+Contando ele, são 21 execuções de front:
 
 - **Compra completa:** o fluxo acima, conferindo carrinho, total e forma de pagamento.
 - **Produto:** o botão de adicionar fica bloqueado sem tamanho e cor, e o preço da página é o mesmo do carrinho.
