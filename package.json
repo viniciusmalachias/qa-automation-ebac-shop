@@ -2,6 +2,9 @@
   "name": "qa-automation-ebac-shop",
   "version": "1.0.0",
   "description": "Automação de front end (Playwright + Cucumber), API e performance (k6) da EBAC Shop, com relatório Allure",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  },
   "scripts": {
     "postinstall": "playwright install chromium",
     "test:front": "node scripts/executar.js front",

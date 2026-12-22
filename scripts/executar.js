@@ -23,8 +23,13 @@ if (!['front', 'api', 'tudo'].includes(alvo)) {
   process.exit(1);
 }
 
-function rodar(comando, args, env = {}) {
-  return spawnSync(comando, args, { stdio: 'inherit', shell: true, env: { ...process.env, ...env } });
+// Chamo os programas direto pelo Node, sem passar pelo shell. Assim um filtro com espaço,
+// como --name "campo obrigatório", chega inteiro no Cucumber.
+const CUCUMBER = path.join('node_modules', '@cucumber', 'cucumber', 'bin', 'cucumber.js');
+const ALLURE = path.join('node_modules', 'allure', 'cli.js');
+
+function rodar(args, env = {}) {
+  return spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env, ...env } });
 }
 
 // começo cada execução do zero para o relatório não misturar rodadas
@@ -38,21 +43,25 @@ const envDoTeste = debug ? { PWDEBUG: '1', HEADLESS: 'false' } : {};
 let codigoFinal = 0;
 for (const perfil of perfis) {
   console.log(`\n=== Rodando a suíte: ${perfil} ===\n`);
-  const resultado = rodar('npx', ['cucumber-js', '--profile', perfil, ...argsCucumber], envDoTeste);
+  const resultado = rodar([CUCUMBER, '--profile', perfil, ...argsCucumber], envDoTeste);
   if (resultado.status !== 0) codigoFinal = resultado.status || 1;
 }
 
 // o relatório sai mesmo quando algum teste falha, porque é aí que ele mais ajuda
 console.log('\n=== Gerando o relatório do Allure ===\n');
-rodar('npx', ['allure', 'generate', 'allure-results', '--output', 'allure-report']);
-rodar('node', ['scripts/gerar-pdf.js']);
+rodar([ALLURE, 'generate', 'allure-results', '--output', 'allure-report']);
+rodar(['scripts/gerar-pdf.js']);
 
 // abre o HTML no navegador padrão (é um arquivo único, funciona direto do disco)
 if (!semAbrir) {
   const html = path.resolve('allure-report', 'index.html');
   if (fs.existsSync(html)) {
-    const abrir = { win32: ['cmd', ['/c', 'start', '""', html]], darwin: ['open', [html]] }[process.platform] || ['xdg-open', [html]];
-    spawnSync(abrir[0], abrir[1], { stdio: 'ignore' });
+    if (process.platform === 'win32') {
+      // as aspas vazias são o título da janela que o "start" espera antes do caminho
+      spawnSync('cmd', ['/c', `start "" "${html}"`], { stdio: 'ignore', windowsVerbatimArguments: true });
+    } else {
+      spawnSync(process.platform === 'darwin' ? 'open' : 'xdg-open', [html], { stdio: 'ignore' });
+    }
   }
 }
 
