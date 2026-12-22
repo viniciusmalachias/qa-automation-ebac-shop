@@ -53,7 +53,7 @@ Funcionalidade: Autenticação e controle de acesso
     Então o cookie de usuário logado é criado
 
   @exploratorio @observacao @severity:minor
-  Cenário: Registro: a listagem de usuários do WordPress responde sem token
+  Cenário: A listagem de usuários do WordPress responde sem token (só observação)
     Quando faço uma requisição GET para "/wp-json/wp/v2/users"
     Então o status da resposta é 200
     E o primeiro usuário da lista mostra id e nome

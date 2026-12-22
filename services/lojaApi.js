@@ -14,11 +14,11 @@ class LojaApi {
   async chamar(metodo, caminho, { headers = {}, data, params } = {}) {
     // Texto vai como bytes crus. Se eu passasse a string direto, o Playwright "consertava"
     // um JSON quebrado embrulhando ele em aspas, e eu não conseguiria testar o JSON inválido.
-    const corpo_ = typeof data === 'string' ? Buffer.from(data) : data;
+    const corpoEnviado = typeof data === 'string' ? Buffer.from(data) : data;
     let resposta;
     // Só repito chamadas de leitura (GET): repetir um POST poderia duplicar item ou pedido.
     for (let tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
-      resposta = await this.contexto.fetch(caminho, { method: metodo, headers, data: corpo_, params });
+      resposta = await this.contexto.fetch(caminho, { method: metodo, headers, data: corpoEnviado, params });
       if (metodo !== 'GET' || !erroDeGateway(resposta.status())) break;
     }
     const texto = await resposta.text();
@@ -35,7 +35,7 @@ class LojaApi {
     return this.ultima;
   }
 
-  // ---------- Store API (produtos e carrinho) ----------
+  // Produtos e carrinho (Store API do WooCommerce)
 
   listarProdutos(params) {
     return this.chamar('GET', '/wp-json/wc/store/v1/products', { params });
@@ -78,7 +78,7 @@ class LojaApi {
     });
   }
 
-  // ---------- Login (formulário do WooCommerce) ----------
+  // Login
 
   // O login da loja não é uma API JSON: é um formulário que precisa de um nonce que vem na página.
   async entrar(usuario, senha) {
