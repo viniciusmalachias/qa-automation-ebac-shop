@@ -47,7 +47,7 @@ Agora é escolher o que rodar:
 ```bash
 npm run test:front   # front end, que é o desafio
 npm run test:login   # só os cenários de login
-npm run test:api     # extra: API
+npm run test:api     # extra: API, mostrando cada chamada no terminal
 npm run test:all     # front e API juntos, num relatório só
 npm run test:perf    # extra: performance com k6
 ```
