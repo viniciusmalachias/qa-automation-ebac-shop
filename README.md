@@ -84,7 +84,7 @@ Abre o navegador junto com o Inspector do Playwright. Lá tem o botão de Play, 
 ### O arquivo .env
 
 - `BASE_URL`: o endereço da loja. Já vem preenchido.
-- `HEADLESS`: `true` roda sem abrir a janela, `false` mostra o navegador trabalhando.
+- `HEADLESS`: `true` roda sem abrir a janela, `false` mostra o navegador trabalhando. O `.env.example` já vem com `false`; em máquina sem tela (um servidor Linux, por exemplo), use `true`.
 - `USUARIO_EMAIL` e `USUARIO_SENHA`: opcionais, um usuário que já exista na loja. Sem eles os 2 cenários de login válido aparecem como "ignorados" no relatório. Eu não criei conta na loja por conta própria, então se você tiver uma é só preencher.
 
 ## Como o projeto está organizado
