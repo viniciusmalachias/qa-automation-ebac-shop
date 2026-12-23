@@ -17,7 +17,14 @@ Tudo em JavaScript.
 
 ## Como rodar
 
-Precisa do Node 22.18 ou mais novo, na linha 22 ou 24 (eu uso o 24). O Cucumber e o Allure não rodam em versões anteriores.
+Precisa do Git e do Node 22.18 ou mais novo, na linha 22 ou 24 (eu uso o 24). O Cucumber e o Allure não rodam em versões anteriores.
+
+Baixar o projeto e entrar na pasta:
+
+```bash
+git clone https://github.com/viniciusmalachias/qa-automation-ebac-shop.git
+cd qa-automation-ebac-shop
+```
 
 Instalar as dependências, com um comando só (ele baixa o Chromium do Playwright junto):
 
@@ -215,7 +222,7 @@ A carga é pequena de propósito, no máximo 3 usuários virtuais, com limites d
 
 Na minha medição de 22/12/2026, com essa carga, a vitrine teve 95% das respostas em até cerca de 1 segundo e 0% de erro. No carrinho foram 95% abaixo de 586 ms e 0% de erro, com todas as checagens passando (adicionar devolveu 201, atualizar e remover devolveram 200 e o total bateu). Os relatórios HTML dessa rodada estão em `evidencias/k6/`. É uma medida pontual de um ambiente de treino, não um teste de capacidade.
 
-Para instalar o k6: `winget install k6` no Windows, `brew install k6` no Mac, ou a documentação oficial no Linux. Depois o `npm run test:perf` roda os dois e salva um relatório HTML de cada um em `reports/k6/`.
+Para instalar o k6: `winget install k6` no Windows, `brew install k6` no Mac, ou a documentação oficial no Linux. No Windows, abra um terminal novo depois de instalar, senão o comando não é encontrado. Depois o `npm run test:perf` roda os dois e salva um relatório HTML de cada um em `reports/k6/`.
 
 ## Evidências
 
